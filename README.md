@@ -22,7 +22,7 @@ rack-aware distributed storage geometries (`catid/lynx`), prepared for submissio
 - `TransposedParityMds/RackRepair.lean` — Conditional rack-aware aggregated single-node and
   straggler-omission repair (`Rack T8` `7 / 2 = 3.50 S`), nilpotency of `rackShiftMatrix c` of
   index at most `5` (and exact index `5` when `c ≠ 0`), and end-to-end 5-moment
-  single-corrupt-remote-disk unique recovery.
+  sampled-plane corrupt-remote-disk repair (reading only plane `grp f` from each remote disk).
 - `TransposedParityMds/NonVacuity.lean` — Constructive, purely symbolic `64 + 16` (`n = 80, r = 16`)
   non-vacuity witnesses over `GaloisField 2 8` (`GF(256)`) for `Flat T16`, `Flat T8`, and `Rack T8`.
 - `comparator.json` — Declaration manifest verified by `lake comparator`.

@@ -9,8 +9,12 @@ project:
     equation V X + gamma P (U X)^T = 0 over finite-field extensions of degree
     a = 2^k, together with closed-form systematic encoding, unified rank-one
     column-update single-node repair for flat and rack-aware erasure-coding
-    geometries, five-moment single-corrupt-remote-disk recovery, and purely
-    symbolic 64+16 non-vacuity witnesses over GF(256).
+    geometries, five-moment rack-aware repair under the sampled-plane error
+    model (using only plane grp f from each remote disk to uniquely determine
+    the failed shard and, when the corruption changes the sampled symbol,
+    identify the remote disk index and error amplitude on plane grp f, while
+    corruption confined to other planes leaves these observations unchanged),
+    and purely symbolic 64+16 non-vacuity witnesses over GF(256).
   authors:
     - "Christopher Taylor"
   license: "Apache-2.0"
@@ -32,8 +36,8 @@ sources:
       Cayley-Hamilton peeling and finite-field degree-2^k eigenvalue-product
       obstruction MDS theorem, closed-form systematic encoder, unified rank-one
       determinant identity for flat (8.6875 S and 16.75 S) and rack-aware
-      (3.50 S) single-node repair, five-moment corrupt-remote-disk unique
-      recovery theorem, and symbolic GF(256) 64+16 non-vacuity constructions
+      (3.50 S) single-node repair, five-moment sampled-plane corrupt-remote-disk
+      repair theorem, and symbolic GF(256) 64+16 non-vacuity constructions
       developed for the Lynx storage erasure-coding library.
   - title: "Explicit constructions of MSR codes for clustered distributed storage: The rack-aware storage model"
     type: "paper"
@@ -60,16 +64,24 @@ status:
     characteristic-2 Frobenius specialization, and an arbitrary-field a = 2
     theorem; (2) closed-form systematic parity encoding existence and
     uniqueness; (3) the unified rank-one column-update determinant identity
-    det(gamma R + w e_g^T) = gamma^a det(R) + gamma^(a-1) det(R^(g <- w)) and
-    end-to-end flat single-node repair unique recovery with exact rational
-    helper volumes (139/16 = 8.6875 for Flat T16 and 67/4 = 16.75 for Flat T8);
+    det(gamma R + w e_g^T) = gamma^a det(R) + gamma^(a-1) det(R^(g <- w)),
+    end-to-end flat single-node repair unique recovery (requiring a projection
+    A that annihilates the omitted helpers' check columns and makes A * P
+    invertible, together with the twist hypothesis gamma not in range of
+    algebraMap F K), and exact rational helper read volumes determined by the
+    omission count (139/16 = 8.6875 for Flat T16 and 67/4 = 16.75 for Flat T8,
+    where the Flat T8 non-vacuity witness supplies a suitable 8-node omission
+    set and projection A for each failed node);
     (4) conditional rack-aware aggregated single-node repair covering both
     nonsingular R_Q and rank-(2m - 1) straggler-omission restoration regimes,
     cross-rack volume equality 7/2 = 3.50 with the evaluated cut-set formula,
     nilpotency of rackShiftMatrix c of index at most 5 (and exact index 5 when
-    c != 0), the shifted error-tag identity, and end-to-end 5-moment unique
-    recovery of the failed shard and remote corruption under a single corrupted
-    remote disk; and (5) symbolic 64+16 non-vacuity witnesses over GaloisField
+    c != 0), the shifted error-tag identity, and end-to-end 5-moment repair
+    under the sampled-plane remote-disk error model (using only plane grp f
+    from each remote disk, uniquely determining the failed shard and, when the
+    corruption changes the sampled symbol, uniquely identifying the remote disk
+    index and error amplitude on plane grp f, whereas corruption confined to
+    other planes leaves these observations unchanged); and (5) symbolic 64+16 non-vacuity witnesses over GaloisField
     2 8 for Flat T16, Flat T8, and Rack T8. Exhaustive finite-table verification
     of specific AES byte tables and information-theoretic cut-set converse
     lower bounds are outside the scope of this algebraic formalization.
@@ -170,7 +182,7 @@ alignment:
       lean: "TransposedParityMds.flat_single_node_repair_unique"
       module: "Challenge"
       status: "proved"
-      note: "Unique recovery of any failed data or parity node from same-group peers and plane grp f."
+      note: "Unique recovery of any failed data or parity node from same-group peers and plane grp f given a projection A annihilating S_omit with A * P invertible and twist gamma not in F."
     - source: "Part III: Closed-Form Flat Single-Node Repair Bandwidth Formula"
       lean: "TransposedParityMds.flatRepairVolume_eq_formula"
       module: "Challenge"
@@ -211,11 +223,11 @@ alignment:
       module: "Challenge"
       status: "proved"
       note: "Unique identification of remote disk index and nonzero error amplitude."
-    - source: "Part IV: End-to-End 5-Moment Single-Corrupt-Remote-Disk Repair"
+    - source: "Part IV: End-to-End 5-Moment Sampled-Plane Corrupt-Remote-Disk Repair"
       lean: "TransposedParityMds.rack_five_moment_corrupt_repair_unique"
       module: "Challenge"
       status: "proved"
-      note: "Simultaneously recovers failed shard X f uniquely and localizes the remote disk corruption."
+      note: "Using only plane grp f from each remote disk, uniquely recovers failed shard X f and, when corruption changes the sampled symbol, identifies the remote disk index and error amplitude on plane grp f (corruption confined to other planes leaves observations unchanged)."
     - source: "Part V: Symbolic GF(256) Non-Vacuity Witness (Flat T16)"
       lean: "TransposedParityMds.nonvacuous_flat_T16_64_plus_16"
       module: "Challenge"

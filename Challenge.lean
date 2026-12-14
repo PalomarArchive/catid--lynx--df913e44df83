@@ -44,14 +44,21 @@ where:
 3. **Unified Rank-1 Repair Determinant & Exact Single-Node Repair (`det_smul_add_colOuterBasis`,
    `flat_single_node_repair_unique`, `flatRepairVolume_eq_formula`, `flat_T16_repair_bandwidth`,
    `flat_T8_repair_bandwidth`):**
-   Every single failed node `f` (data or parity) is uniquely recoverable from the full shards of
-   its `M - 1` surviving same-group peers together with *only plane `grp f`* from
-   `n - (M + (r - a))` participating foreign helpers (`0` planes from `r - a` omitted foreign
-   nodes), achieving exact rational shard-equivalent repair read volume
-   `(M - 1) + (n - (M + (r - a))) / a` — in particular `139 / 16 = 8.6875` shards for `Flat T16`
-   (`64 + 16, a = 16`) and `67 / 4 = 16.75` shards for `Flat T8` (`64 + 16, a = 8`).
+   For a single failed node `f` (data or parity) and a foreign omission set `S_omit`, counting the
+   `r - a` omitted foreign helpers determines the exact rational shard-equivalent repair read volume
+   `(M - 1) + (n - (M + (r - a))) / a` (`139 / 16 = 8.6875` shards for `Flat T16`,
+   `64 + 16, a = 16`, with `S_omit = ∅`, and `67 / 4 = 16.75` shards for `Flat T8`,
+   `64 + 16, a = 8`, with `|S_omit| = 8`). Unique recovery of `X f` from the full shards of its
+   `M - 1` surviving same-group peers together with *only plane `grp f`* from participating foreign
+   helpers (`i ∉ S_omit`) does not follow from the omission count alone:
+   `flat_single_node_repair_unique` requires an `a × r` projection `A` that annihilates the omitted
+   helpers' check columns (`∀ i ∈ S_omit, ∀ p, (A * V) p i = 0`) and makes `A * P` invertible over
+   `F`, together with the twist hypothesis `γ ∉ Set.range (algebraMap F K)` (and `1 ≤ a`). The
+   `Flat T8` witness (`nonvacuous_flat_T8_64_plus_16`) constructively supplies a suitable 8-node
+   foreign omission set `S_omit` and projection `A` satisfying these recovery conditions for every
+   failed node `f : Fin 80`.
 4. **Rack-Aware Single-Node Repair, Conditional Straggler-Omission Regimes & End-to-End 5-Moment
-   Corrupt-Remote-Disk Recovery (`rack_single_node_repair_unique`,
+   Sampled-Plane Corrupt-Remote-Disk Repair (`rack_single_node_repair_unique`,
    `rack_T8_cross_rack_bandwidth_achieves_cutset`, `rackShiftMatrix_nilpotent`,
    `rack_error_tag_identity`, `rack_five_moment_error_localization`,
    `rack_five_moment_corrupt_repair_unique`):**
@@ -63,9 +70,12 @@ where:
    (`IsUnit (A_Q * P).det`) and the rank-`(2m - 1)` omission-restoration regime (`(A_Q * P).det = 0`
    with invertible target-column update), index-at-most-`5` nilpotency (exact index `5` when
    `c ≠ 0`) of the moment-shift operator `rackShiftMatrix c` (where `c : F` is an arbitrary
-   base-field constant specializing to AES byte `0x02 ≠ 0` in `GF(256)`), and full end-to-end
-   5-moment unique recovery and localization under a single corrupted remote disk
-   (`rack_five_moment_corrupt_repair_unique`).
+   base-field constant specializing to AES byte `0x02 ≠ 0` in `GF(256)`), and end-to-end 5-moment
+   repair under the sampled-plane remote-disk error model (`rack_five_moment_corrupt_repair_unique`):
+   reading only plane `grp f` from each remote disk, it uniquely determines the failed shard `X f`
+   and, when the corruption changes the sampled symbol, uniquely identifies the remote disk index
+   and the error amplitude on plane `grp f` (corruption confined to other planes leaves these
+   observations unchanged).
 5. **Symbolic Non-Vacuity Witnesses over `GF(256)` (`nonvacuous_flat_T16_64_plus_16`,
    `nonvacuous_flat_T8_64_plus_16`, `nonvacuous_rack_T8_64_plus_16`):**
    Purely symbolic existence proofs over `GaloisField 2 8` with exact extension degrees
@@ -460,15 +470,18 @@ def rackFiveRemoteMoment {n : ℕ} {F K : Type*}
   ∑ i ∈ Finset.univ.filter (fun i : Fin n => grp i = h),
     algebraMap F K ((x i) ^ j.val) * X i (grp f)
 
-/-- **End-to-End 5-Moment Single-Corrupt-Remote-Disk Unique Recovery Theorem:**
+/-- **End-to-End 5-Moment Sampled-Plane Corrupt-Remote-Disk Repair Theorem:**
 Suppose `A * V` evaluates `a(x)` (`m = 4`), `A_shift * V` evaluates `x • a(x)`, and
 `A_shift * P = rackShiftMatrix c * (A * P)` with `A * P` invertible over `F`,
 `γ ∉ Set.range (algebraMap F K)`, nonzero coordinates `x`, and pairwise distinct scalar error tags
-`i ↦ lam_rack (grp i) - c / x i`. If two codewords `X₁, X₂` agree on the surviving local shards of
-host rack `grp f` (`i ≠ f`) and produce the same 5 aggregated moments on every remote rack
-`h ≠ grp f` under at most one corrupted remote disk `(i₁, δ₁)` (`grp i₁ ≠ grp f`) and `(i₂, δ₂)`
-(`grp i₂ ≠ grp f`), then the failed target shard is uniquely recovered (`X₁ f = X₂ f`) and the
-remote corruption is uniquely identified (`(δ₁ = 0 ∧ δ₂ = 0) ∨ (i₁ = i₂ ∧ δ₁ = δ₂)`). -/
+`i ↦ lam_rack (grp i) - c / x i`. The 5 aggregated moments read *only plane `grp f`* from each
+remote disk, modeling an additive error `(i₁, δ₁)` (`grp i₁ ≠ grp f`) or `(i₂, δ₂)`
+(`grp i₂ ≠ grp f`) on that sampled plane (corruption confined to other planes leaves these
+observations unchanged). If two codewords `X₁, X₂` agree on the surviving local shards of host rack
+`grp f` (`i ≠ f`) and produce the same 5 aggregated moments on every remote rack `h ≠ grp f`, then
+the failed target shard is uniquely determined (`X₁ f = X₂ f`) and, whenever the corruption changes
+the sampled symbol (`δ₁ ≠ 0` or `δ₂ ≠ 0`), both the remote disk index and the error amplitude on
+plane `grp f` are uniquely identified (`(δ₁ = 0 ∧ δ₂ = 0) ∨ (i₁ = i₂ ∧ δ₁ = δ₂)`). -/
 theorem rack_five_moment_corrupt_repair_unique
     {r n : ℕ} {F K : Type*} [Field F] [Field K] [Algebra F K]
     (c : F) (V : Matrix (Fin r) (Fin n) F) (grp : Fin n → Fin 8)
