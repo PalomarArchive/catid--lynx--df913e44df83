@@ -1,0 +1,270 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "TransposedParityMds"
+  description: >-
+    Lean 4 and Mathlib formalization (14 definitions, 19 theorems) of
+    Transposed-Parity Maximum Distance Separable (MDS) array codes defined by
+    the coupled matrix parity-check equation V X + gamma P (U X)^T = 0 over a
+    base field F and extension field K. Covers: (1) under MDS V and unit column
+    sums on V, U, and P, uniqueness of compatible codewords outside any erasure
+    set E with |E| <= r when deg min_F(gamma^2) = a = 2^k (k >= 1) over finite
+    F (or deg min_F(gamma) = a in characteristic 2, or gamma^2 notin F for
+    a = 2 over any field F); (2) closed-form systematic parity encoding
+    existence and uniqueness under V_P = I_r, U_P P = I_a, and 1 - gamma^2 != 0;
+    (3) unified rank-one column-update determinant identities, conditional flat
+    single-node repair under admissible foreign-omission projections, and exact
+    rational transcript volumes (139/16 = 8.6875 for Flat T16 and 67/4 = 16.75
+    for Flat T8); (4) conditional rack-aware aggregated single-node and
+    straggler-omission repair (3.50 cross-rack volume matching Chen-Barg Eq. 2),
+    shift-matrix nilpotency of index at most 5, with exact index 5 when c != 0, and conditional 5-moment single-corrupt-remote-disk
+    recovery; and (5) symbolic 64+16 non-vacuity existence proofs over GF(256).
+  authors:
+    - "Christopher Taylor"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Christopher Taylor"
+
+classification:
+  arxiv: ["cs.IT", "math.CO"]
+  msc2020: ["94B05", "94B35", "11T71", "15A15"]
+
+sources:
+  - title: "Transposed-Parity MDS Array Codes and Low-Subpacketization Flat and Rack-Aware Single-Node Repair"
+    type: "original-proof"
+    relationship: "other"
+    authors:
+      - "Christopher Taylor"
+    note: >-
+      Original array-code construction V X + gamma P (U X)^T = 0, commuting
+      Cayley-Hamilton peeling and finite-field degree-2^k eigenvalue-product
+      obstruction MDS theorem, closed-form systematic encoder (under V_P = I_r,
+      U_P P = I_a, and 1 - gamma^2 != 0), unified rank-one determinant identity
+      for conditional flat (8.6875 S shipped in Lynx profile 230 Flat T16, and
+      16.75 S in the Flat T8 formal model) and rack-aware (3.50 S in the Rack T8
+      formal model) single-node repair, conditional five-moment corrupt-remote-disk
+      unique recovery theorem, and symbolic GF(256) 64+16 non-vacuity existence
+      proofs developed alongside the Lynx storage erasure-coding library.
+  - title: "Explicit constructions of MSR codes for clustered distributed storage: The rack-aware storage model"
+    type: "paper"
+    authors:
+      - "Zitan Chen"
+      - "Alexander Barg"
+    id: "https://arxiv.org/abs/1901.04419"
+    location: "arXiv:1901.04419, Eq. (2)"
+    relationship: "background"
+    note: >-
+      Primary reference for the rack-aware (clustered) MSR cross-rack repair
+      bandwidth cut-set formula d_bar / (d_bar - k_bar + 1) (Eq. (2)), evaluated
+      at 8x10 (64+16) in rack_T8_cross_rack_bandwidth_achieves_cutset.
+
+related_formalizations: []
+
+status:
+  scope: >-
+    All 14 core definitions carry complete bodies (zero definition sorrys), and
+    all 19 advertised theorems in Challenge.lean and comparator.json are proved
+    completely and symbolically in Lean v4.35.0-rc2 + Mathlib without custom
+    axioms, sorry, or native_decide. Formalized results cover:
+    (1) under an r x n MDS matrix V over F and unit column sums on V, U, and P,
+    uniqueness of compatible codewords agreeing outside any erasure set E of
+    cardinality |E| <= r over finite fields F of any characteristic when
+    deg min_F(gamma^2) = a = 2^k (k >= 1), its finite characteristic-2 Frobenius
+    specialization under deg min_F(gamma) = a = 2^k (k >= 1), and an
+    arbitrary-field two-plane (a = 2) theorem under gamma^2 notin F;
+    (2) necessary-and-sufficient closed-form systematic parity encoding
+    characterization (yielding existence and uniqueness for every data payload)
+    under V_P = I_r, U_P P = I_a, and 1 - gamma^2 != 0;
+    (3) the unified rank-one column-update determinant identity
+    det(gamma R + w e_g^T) = gamma^a det(R) + gamma^(a-1) det(R^(g <- w)),
+    conditional flat single-node repair uniqueness given a foreign-only omission
+    set O, an operator A annihilating the O-columns of V, IsUnit (A * P).det,
+    and gamma notin F, and separate transcript-volume formulas (139/16 = 8.6875
+    for 16x5 Flat T16 with 0 omissions and 67/4 = 16.75 for 8x10 Flat T8 with 8
+    foreign omissions);
+    (4) conditional rack-aware aggregated single-node repair under the weighted
+    evaluation identity A_Q V covering both the nonsingular regime
+    (IsUnit (A_Q * P).det and gamma notin F) and the singular rank-(2m - 1)
+    restoration regime ((A_Q * P).det = 0, invertible target-column replacement,
+    and gamma != 0), numerical cross-rack transcript volume equality 7/2 = 3.50
+    with the evaluated Chen-Barg Eq. (2) cut-set expression, nilpotency of
+    rackShiftMatrix c of index at most 5 (exact index 5 when c != 0), the
+    shifted error-tag identity for x != 0, isolated 5-moment localization under
+    nonzero coordinates, injective derived tag map i |-> lam_rack(grp i) - c / x_i,
+    and nonzero amplitudes, and conditional end-to-end 5-moment failed-shard
+    uniqueness and nonzero single-remote-error identification under both
+    evaluation identities, shift compatibility A_shift P = M A P,
+    IsUnit (A * P).det, gamma notin F, nonzero coordinates, and injective
+    derived tags; and
+    (5) symbolic 64+16 non-vacuity existence proofs over GaloisField 2 8
+    (without native evaluation or exhaustive field-table enumeration) for Flat
+    T16 (corresponding to Lynx shipped profile 230), Flat T8, and Rack T8
+    ordinary 4-moment repair. Shipped C++ SIMD verification, hardcoded AES byte
+    tables, and information-theoretic cut-set converse proofs are outside the
+    scope of this algebraic formalization.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["gemini-4-carbon-high", "gpt-6.3-astra"]
+      framework: "Antigravity + Codex CLI"
+      tool_setup: >-
+        Lean v4.35.0-rc2 + Mathlib v4.35.0-rc2 with lake build (-DwarningAsError=true)
+        elaboration, AxiomAudit.lean full-body (allowOpaque := true) and
+        cross-environment isDefEq verification, cross-model statement-fidelity
+        audits, leanchecker replay, and multi-kernel verification via
+        ./scripts/verify-comparator.sh (Lean default kernel, nanoda, and con-ron).
+      cost:
+        wall_time: "~2 hours"
+        spend_usd: "subscription-based"
+        hardware: "local Linux x86_64 workstation"
+      prompting_notes: >-
+        Statement-first formalization workflow with cross-model adversarial
+        statement-fidelity audit ensuring exact alignment of hypotheses
+        (1 - gamma^2 != 0, twist minimal-polynomial degrees, admissible repair
+        projections, and derived error-tag injectivity) across Challenge.lean,
+        README.md, and formalization.yaml.
+  spend_usd: "subscription-based"
+  notes: >-
+    AI-assisted formalization and cross-model adversarial review under human
+    direction, verified independently by Lean's default kernel, leanchecker,
+    nanoda, and con-ron.
+
+fidelity:
+  divergences: >-
+    Generalizes the characteristic-2 Transposed-Parity MDS theorem, systematic
+    encoder, and single-node repair equations to arbitrary field characteristic
+    (recovering the characteristic-2 formulation directly via
+    transposed_parity_mds_charTwo), parameterizes rackShiftMatrix by an
+    arbitrary ring constant c (proving nilpotency of index at most 5 in general
+    and exact index 5 whenever c != 0, specializing to AES byte 0x02 != 0 in
+    GF(256)), and states two-straggler rack omission recovery conditionally via
+    the unified rank-one restoration criterion rather than hardcoding a specific
+    3,160-pair AES table check. In the GF(256) non-vacuity witnesses: (i) Lynx
+    ships Flat T16 (profile 230), whereas Flat T8 and Rack T8 are formalized
+    mathematical models; (ii) the Flat T16 and Flat T8 witnesses construct
+    systematic Vandermonde parity-check matrices with symbolic finite-field
+    degree extensions rather than hardcoded hex Cauchy or irreducible-polynomial
+    tables; and (iii) nonvacuous_rack_T8_64_plus_16 uses contiguous rack
+    indexing grp i = i / 10 and establishes full MDS, systematic V_P = I_16,
+    balanced 8x10 fibres of x^5 + x^-5, and ordinary 4-moment single-node repair
+    (IsUnit (A * P).det), without asserting U_P * P = I_8 or instantiating the
+    5-moment shift/tag hypotheses.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "gpt-6.3-astra (independent kernel proof-body replay across 200/200 declarations and statement-fidelity audit)"
+  notes: >-
+    Cross-model adversarial audits verified all 19 theorem proofs and 14
+    definitions across 200/200 declarations, tightened AxiomAudit.lean to scan
+    all theorem bodies with allowOpaque := true, and aligned all metadata notes
+    with exact theorem hypotheses (1 - gamma^2 != 0, twist minimal-polynomial
+    degrees, admissible projection operators, and derived error-tag injectivity).
+
+alignment:
+  namespace: "TransposedParityMds"
+  statements:
+    - source: "Part I: General Transposed-Parity MDS Theorem (arbitrary characteristic)"
+      lean: "TransposedParityMds.transposed_parity_mds_unique_recovery"
+      module: "Challenge"
+      status: "proved"
+      note: "Over finite F with MDS V, unit column sums on V, U, P, and deg min_F(gamma^2) = a = 2^k (k >= 1), proves equality of compatible codewords agreeing outside any erasure set E with |E| <= r."
+    - source: "Part I: Characteristic-2 Transposed-Parity MDS Theorem"
+      lean: "TransposedParityMds.transposed_parity_mds_charTwo"
+      module: "Challenge"
+      status: "proved"
+      note: "Over finite characteristic-2 F with MDS V, unit column sums on V, U, P, and deg min_F(gamma) = a = 2^k (k >= 1), derives deg min_F(gamma^2) = a via Frobenius and proves uniqueness of compatible codewords for |E| <= r."
+    - source: "Part I: Two-Plane (a = 2) Arbitrary-Field Transposed-Parity MDS Theorem"
+      lean: "TransposedParityMds.transposed_parity_mds_quadratic"
+      module: "Challenge"
+      status: "proved"
+      note: "Over any base field F with a = 2, MDS V, unit column sums on V, U, P, and gamma^2 notin F, proves uniqueness of compatible codewords for |E| <= r."
+    - source: "Part II: Closed-Form Systematic Parity Encoder"
+      lean: "TransposedParityMds.systematic_codeword_iff"
+      module: "Challenge"
+      status: "proved"
+      note: "Necessary and sufficient closed-form systematic parity characterization (establishing existence and uniqueness for every data payload X_D) under V_P = I_r, U_P P = I_a, and 1 - gamma^2 != 0."
+    - source: "Part III: Unified Rank-One Repair Determinant Identity"
+      lean: "TransposedParityMds.det_smul_add_colOuterBasis"
+      module: "Challenge"
+      status: "proved"
+      note: "Over any commutative ring with a >= 1, proves det(gamma R + w e_g^T) = gamma^a det(R) + gamma^(a-1) det(R^(g <- w))."
+    - source: "Part III: Flat Repair Determinant Specialization (R = I_a)"
+      lean: "TransposedParityMds.det_smul_one_add_colOuterBasis"
+      module: "Challenge"
+      status: "proved"
+      note: "Over any commutative ring with a >= 1, proves det(gamma I_a + w e_g^T) = gamma^(a-1) (gamma + w_g)."
+    - source: "Part III: Conditional End-to-End Flat Single-Node Repair Unique Recovery"
+      lean: "TransposedParityMds.flat_single_node_repair_unique"
+      module: "Challenge"
+      status: "proved"
+      note: "For U = groupIncidenceMatrix F grp and 1 <= a, given a foreign-only omission set S_omit (f notin S_omit), projection A annihilating S_omit-columns of V with IsUnit (A * P).det, and gamma notin F, proves unique determination of failed node X f from same-group peers and non-omitted foreign plane grp f."
+    - source: "Part III: Closed-Form Flat Single-Node Repair Transcript Volume Formula"
+      lean: "TransposedParityMds.flatRepairVolume_eq_formula"
+      module: "Challenge"
+      status: "proved"
+      note: "Counts exact rational transcript helper read volume (M - 1) + (n - (M + (r - a))) / a under balanced group size M, foreign-only O of size r - a, and M + (r - a) <= n."
+    - source: "Part III: Flat T16 (64+16, a = 16) Transcript Repair Volume"
+      lean: "TransposedParityMds.flat_T16_repair_bandwidth"
+      module: "Challenge"
+      status: "proved"
+      note: "Evaluates transcript helper read volume to 139 / 16 = 8.6875 shard-equivalents for 16 five-node groups with 0 omissions (matching Lynx profile 230)."
+    - source: "Part III: Flat T8 (64+16, a = 8) Transcript Repair Volume"
+      lean: "TransposedParityMds.flat_T8_repair_bandwidth"
+      module: "Challenge"
+      status: "proved"
+      note: "Evaluates transcript helper read volume to 67 / 4 = 16.75 shard-equivalents for 8 ten-node groups with 8 foreign omitted nodes (formal T8 model)."
+    - source: "Part IV: Conditional Rack-Aware Single-Node and Straggler-Omission Repair"
+      lean: "TransposedParityMds.rack_single_node_repair_unique"
+      module: "Challenge"
+      status: "proved"
+      note: "For U = groupIncidenceMatrix F grp and 1 <= m, under the weighted evaluation identity A_Q V, proves failed-node uniqueness when either IsUnit (A_Q * P).det and gamma notin F, or (A_Q * P).det = 0 with invertible target-column replacement and gamma != 0."
+    - source: "Part IV: Rack T8 Cross-Rack Transcript Volume vs Evaluated Cut-Set Expression"
+      lean: "TransposedParityMds.rack_T8_cross_rack_bandwidth_achieves_cutset"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves numerical equality 7 * 4 / 8 = 7 / (7 - 6 + 1) = 7 / 2 = 3.50 matching Chen-Barg arXiv:1901.04419 Eq. (2) at d_bar = 7, k_bar = 6."
+    - source: "Part IV: Nilpotency of Rack Moment-Shift Matrix"
+      lean: "TransposedParityMds.rackShiftMatrix_nilpotent"
+      module: "Challenge"
+      status: "proved"
+      note: "Proves nilpotency of index at most 5 (M^5 = 0) and exact index 5 when c != 0 via (M^4)_{4,3} = c."
+    - source: "Part IV: Shifted Single-Corrupt-Remote-Disk Error-Tag Algebraic Identity"
+      lean: "TransposedParityMds.rack_error_tag_identity"
+      module: "Challenge"
+      status: "proved"
+      note: "For x != 0 and arbitrary c and lambda, proves (x I_8 - M) a(x) = x^4 (e_3 + (lambda - c / x) e_7)."
+    - source: "Part IV: Isolated 5-Moment Error-Tag Localization"
+      lean: "TransposedParityMds.rack_five_moment_error_localization"
+      module: "Challenge"
+      status: "proved"
+      note: "Under x_i != 0 for all i, injectivity of derived tag map i |-> lam_rack(grp i) - c / x_i, and nonzero amplitudes, uniquely identifies the remote disk index and error amplitude."
+    - source: "Part IV: Conditional End-to-End 5-Moment Single-Corrupt-Remote-Disk Repair"
+      lean: "TransposedParityMds.rack_five_moment_corrupt_repair_unique"
+      module: "Challenge"
+      status: "proved"
+      note: "Under both evaluation identities (A V, A_shift V), shift compatibility A_shift P = M A P, IsUnit (A * P).det, gamma notin F, nonzero coordinates x_i != 0, injective derived tags i |-> lam_rack(grp i) - c / x_i, and matching single-remote-error observations, proves uniqueness of failed shard X f and unique localization whenever the corruption amplitude is nonzero."
+    - source: "Part V: Symbolic GF(256) Non-Vacuity Witness (Flat T16)"
+      lean: "TransposedParityMds.nonvacuous_flat_T16_64_plus_16"
+      module: "Challenge"
+      status: "proved"
+      note: "Symbolic 64+16 Vandermonde existence proof over GaloisField 2 8 with finrank = 16, P = I_16, MDS recovery, systematic encoding, and all-node repair."
+    - source: "Part V: Symbolic GF(256) Non-Vacuity Witness (Flat T8)"
+      lean: "TransposedParityMds.nonvacuous_flat_T8_64_plus_16"
+      module: "Challenge"
+      status: "proved"
+      note: "Symbolic 64+16 Vandermonde existence proof over GaloisField 2 8 with finrank = 8 and admissible 8-node foreign omission schedules for all 80 targets."
+    - source: "Part V: Symbolic GF(256) Non-Vacuity Witness (Rack T8)"
+      lean: "TransposedParityMds.nonvacuous_rack_T8_64_plus_16"
+      module: "Challenge"
+      status: "proved"
+      note: "Symbolic 64+16 existence proof over GaloisField 2 8 using 8 size-10 fibres of x^5 + x^-5 for MDS recovery and ordinary 4-moment rack repair."
+
+acknowledgements: >-
+  Built on Lean 4, Mathlib4, and the Palomar Registry template and multi-kernel
+  comparator infrastructure (Lean kernel, leanchecker, nanoda, and con-ron).
